@@ -48,16 +48,19 @@ _ENDPOINT_CACHE="$(mktemp -d "${TMPDIR:-/tmp}/apps-endpoints.XXXXXX" 2>/dev/null
 [ -n "$_ENDPOINT_CACHE" ] && trap 'rm -rf "$_ENDPOINT_CACHE"' EXIT
 
 # The up URI endpoints.sh reports for a container, or empty.
+# A label may carry its stack after it — "MQTT broker (DATABUS.Broker.MQTT)" — so the
+# wanted label matches exactly or followed by " (" (the broker had no app plane since
+# its labels gained that suffix; found in ROAD-3776).
 endpoint_uri() {
     local container="$1" want_label="$2" cached
     if [ -n "$_ENDPOINT_CACHE" ]; then
         cached="$_ENDPOINT_CACHE/$(printf '%s' "$container" | tr -c 'A-Za-z0-9._-' '_')"
         [ -f "$cached" ] || "$MANAGEMENT_SCRIPTS_DIR/endpoints.sh" "$container" > "$cached" 2>/dev/null
-        awk -F'\t' -v label="$want_label" '$3 == label && $5 == "up" { print $4; exit }' "$cached"
+        awk -F'\t' -v label="$want_label" '($3 == label || index($3, label " (") == 1) && $5 == "up" { print $4; exit }' "$cached"
         return 0
     fi
     "$MANAGEMENT_SCRIPTS_DIR/endpoints.sh" "$container" 2>/dev/null \
-        | awk -F'\t' -v label="$want_label" '$3 == label && $5 == "up" { print $4; exit }'
+        | awk -F'\t' -v label="$want_label" '($3 == label || index($3, label " (") == 1) && $5 == "up" { print $4; exit }'
 }
 
 # Is anything actually listening at host:port. bash /dev/tcp (no nc dependency);
