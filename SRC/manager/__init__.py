@@ -32,14 +32,17 @@ THE MODULE MAP, deepest first; each imports only from the ones above it:
     palette    what a state MEANS and how it is drawn. Imports paths only
     runner     run one script, stream it, relay its events, return its code
     brief      a build output condensed to emoji and a moving bar. Pure
-    readers    ps / stats / inspect / apps, parsed; the resource beat
+    readers    ps / stats / inspect / apps, parsed; the resource beat (a package:
+               resources, stacks, watchdog, volumes, cost)
     diagnose   what an inspect payload MEANS; the endpoint and config tables
     report     the retained status payload, and run-with-a-report-either-side
-    api        the route table: what may be asked, what may be done
+    api        the route table: what may be asked, what may be done (a package:
+               instance, actions, grid, containers, storage)
     docker_bus the discovery engine's Docker, asked over the bus (bus, readers)
     serve      sockets, routing, the shared execution log, the static client
     cli        argument -> script name; `serve` is one of them
-    web/       index.html, manager.css, manager.js. No framework, no CDN
+    web/       index.html, manager.css + css/, js/ + manager.js (boot, last).
+               No framework, no CDN
 NOTHING HERE IMPORTS A GUI TOOLKIT and nothing needs a DISPLAY: importing on a
 headless box must not raise, and `serve` must run there — that box is where the
 containers are.
