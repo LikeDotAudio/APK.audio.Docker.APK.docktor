@@ -1,0 +1,95 @@
+/* Part of the APK.audio project — http://APK.audio — made by Anthony Kuzub */
+/* MIT Licence. Full text in LICENSE at the root. */
+/* DockTor's client — the dialogues, the command queue and a working card. Linked by index.html after manager.css, in the
+ * order the one stylesheet had: the cascade is the file order. */
+
+/* --------------------------------------------------------------- dialogues */
+dialog {
+  background: var(--panel); color: var(--ink);
+  border: 1px solid var(--edge); border-radius: 8px;
+  padding: 0; max-width: min(900px, 92vw);
+}
+dialog::backdrop { background: rgba(0,0,0,.62); }
+dialog form { padding: 16px 18px; }
+dialog h3 { margin: 0 0 8px; font-size: 14px; color: var(--accent); }
+dialog p { margin: 0 0 14px; white-space: pre-wrap; color: var(--ink); }
+dialog menu { display: flex; justify-content: flex-end; gap: 8px; margin: 0; padding: 0; }
+/* The typed confirmation. Monospace on the input because the word is being
+ * COPIED rather than composed, and a disabled go button beside it is the whole
+ * state of this control. */
+.ask-verify {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  margin: 0 0 14px; color: var(--dim); font-size: 12px;
+}
+.ask-verify b { color: #ff8a80; font: 700 13px var(--mono); letter-spacing: 1px; }
+.ask-verify input {
+  flex: 1; min-width: 140px;
+  background: #0d0d0d; color: var(--ink); border: 1px solid var(--edge);
+  border-radius: 5px; padding: 8px 10px;
+  font: 600 13px var(--mono); letter-spacing: 1px; text-transform: uppercase;
+}
+.ask-verify input:focus-visible { outline: 2px solid #c62828; outline-offset: 1px; }
+#ask-yes:disabled { opacity: .35; cursor: not-allowed; }
+
+#sheet { width: min(900px, 92vw); }
+.sheet-head {
+  display: flex; align-items: center; gap: 8px;
+  padding: 10px 12px; border-bottom: 1px solid var(--edge);
+}
+.sheet-head h3 { margin: 0; flex: 1; }
+.sheet-filter { color: var(--dim); font-size: 11.5px; display: flex; gap: 4px; align-items: center; }
+#sheet-body {
+  display: block; width: 100%; height: min(62vh, 620px);
+  background: #0d0d0d; color: var(--ink); border: 0; resize: vertical;
+  font: 11.5px/1.5 var(--mono); padding: 10px 12px;
+}
+
+/* ------------------------------------------------------- the command queue */
+.queue-count {
+  display: inline-block; min-width: 18px; padding: 0 5px; margin-left: 4px;
+  border-radius: 9px; background: #fdd835; color: #101014;
+  font: 700 11px var(--mono); text-align: center;
+}
+#queue-dialog { width: min(760px, 92vw); }
+.queue-body { padding: 10px 14px 14px; max-height: 66vh; overflow: auto; }
+.queue-body h4 { margin: 12px 0 6px; font-size: 12px; color: var(--dim); text-transform: uppercase; letter-spacing: .5px; }
+.queue-body h4:first-child { margin-top: 0; }
+.queue-row {
+  display: flex; gap: 10px; align-items: flex-start;
+  padding: 7px 9px; margin-bottom: 5px;
+  background: var(--card); border: 1px solid var(--edge); border-radius: 6px;
+}
+.queue-row .what { flex: 1; min-width: 0; }
+.queue-row .what b { color: var(--ink); }
+.queue-row .who { color: var(--dimmer); font-size: 11px; overflow-wrap: anywhere; }
+.queue-row .closing { color: var(--dim); font-size: 11px; white-space: pre-wrap; }
+.queue-row.running { border-color: #1e88e5; }
+.queue-row.failed { border-color: rgba(239,83,80,.6); }
+.queue-row.dropped, .queue-row.cancelled { opacity: .6; }
+.queue-empty { color: var(--dimmer); font-size: 12px; margin: 0 0 4px; }
+
+/* ------------------------------------------------------- a working card
+ * A CONTAINER THAT IS UP IS THE WHOLE TILE, NOT A GLYPH ON IT: renderCard()
+ * adds `.up` for tone ok (healthcheck passing) and live (up, no healthcheck),
+ * so a bench read from across the room is green where it works and dark where
+ * it does not. The fill is --tone-ok itself, so it stays the palette green.
+ * BLACK TEXT, EVERY ROW: #00e676 is a light green, and each state or meter
+ * colour on a dark card (.t-ok, the cpu badge) vanishes against it. :is()
+ * carries the weight of its heaviest argument, which is what outranks the
+ * `.cards.density-*` overrides without !important. Borders are untouched, so
+ * the group edge, stale, hover and selection still read. Last in the file on
+ * purpose: it must follow the .t-* rules it overrides. */
+.cards .card.up { background: var(--tone-ok); }
+.cards .card.up :is(.name, .status, .status-text, .dot, .kill, .group-pill,
+  .num-badge, .meter b, .meter span, .net, .net small, .detail-lines,
+  .stale-row, .stale-newest, .apps-head, .app, .app-name, .app-state, [class^="t-"]) {
+  color: #000;
+}
+.cards .card.up .num-badge,
+.cards .card.up .group-pill {
+  background: rgba(0, 0, 0, 0.12);
+  border-color: rgba(0, 0, 0, 0.35);
+}
+.cards .card.up .apps { border-top-color: rgba(0, 0, 0, 0.25); }
+
+

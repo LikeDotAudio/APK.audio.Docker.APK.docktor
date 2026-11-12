@@ -1,0 +1,167 @@
+/* Part of the APK.audio project — http://APK.audio — made by Anthony Kuzub */
+/* MIT Licence. Full text in LICENSE at the root. */
+/* DockTor's client — the detail pane, the telemetry bar and the log pane. Linked by index.html after manager.css, in the
+ * order the one stylesheet had: the cascade is the file order. */
+
+/* ------------------------------------------------------------ detail pane */
+.topbar .verbs.right { flex-wrap: nowrap; gap: 8px; margin-left: auto; }
+
+/* Live System Telemetry Bar */
+.system-telemetry-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #090c10;
+  border-bottom: 1px solid var(--edge);
+  padding: 6px 16px;
+  font-size: 11.5px;
+  user-select: none;
+}
+
+.telemetry-pill {
+  position: relative;
+  display: flex;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1.5px solid rgba(255, 255, 255, 0.18);
+  padding: 4px 12px;
+  border-radius: 6px;
+  overflow: hidden;
+  transition: border-color 0.3s ease, background 0.3s ease;
+}
+
+.pill-bar-fill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: 0%;
+  z-index: 1;
+  transition: width 0.35s cubic-bezier(0.16, 1, 0.3, 1), background 0.3s ease;
+  pointer-events: none;
+}
+
+.pill-content {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+  color: #ffffff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95);
+}
+
+.telemetry-label {
+  color: var(--dimmer);
+  font-weight: 700;
+  font-size: 10.5px;
+  letter-spacing: 0.3px;
+}
+
+.telemetry-val {
+  color: #ffffff;
+  font-weight: 800;
+  font-family: var(--mono);
+}
+
+.card-num-badges {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  margin-top: 4px;
+  margin-bottom: 4px;
+}
+
+.num-badge {
+  font-size: 10px;
+  font-weight: 700;
+  font-family: var(--mono);
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: #e0e0e0;
+}
+
+.num-badge.cpu-badge {
+  color: #81c784;
+  border-color: rgba(129, 199, 132, 0.3);
+}
+
+.num-badge.ram-badge {
+  color: #64b5f6;
+  border-color: rgba(100, 181, 246, 0.3);
+}
+
+.num-badge.disk-badge {
+  color: #ffb74d;
+  border-color: rgba(255, 183, 77, 0.3);
+}
+
+.launchers {
+  display: flex; flex-wrap: wrap; gap: 5px; padding: 7px 9px;
+  border-bottom: 1px solid var(--edge);
+}
+.launchers .lab { color: #00e5ff; font: 700 11px var(--sans); align-self: center; margin-right: 3px; }
+.detail {
+  flex: 1; overflow: auto; padding: 10px 12px;
+  font: 11.5px/1.6 var(--mono); background: #11111d;
+}
+.detail h3 {
+  margin: 14px 0 5px; font: 700 12px var(--mono); color: #00e5ff;
+  text-transform: none;
+}
+.detail h3:first-child { margin-top: 0; }
+.detail .rule { color: var(--dimmer); }
+.detail .row { display: flex; gap: 8px; }
+.detail .row .k { color: var(--ink); min-width: 14ch; }
+.detail .row .v { color: var(--ink); word-break: break-all; }
+.detail .row .v.dim { color: var(--dim); }
+.detail .row .v.path { color: #ffea00; font-weight: 700; }
+.detail .row .v.url { color: #ffea00; }
+.detail .diagnosis { font-weight: 700; }
+
+/* WHAT THE CONTAINER IS. The one block on this pane that is PROSE, and styled
+   as prose rather than another row: word-break: break-all above is right for a
+   URI and wrong for a sentence. The measure is capped so a maximised window
+   does not hand the reader a 200-character line, and the role sits above it in
+   the heading colour so the two-word answer needs no paragraph. */
+.detail .role { font-weight: 700; color: var(--accent); margin-bottom: 4px; }
+.detail p.purpose {
+  margin: 0 0 6px; max-width: 96ch; color: var(--ink);
+  font: 11.5px/1.65 var(--sans); word-break: normal;
+}
+.detail p.purpose.why { color: var(--dim); }
+.detail p.purpose.why b { color: var(--ink); }
+.detail ul { list-style: none; margin: 3px 0; padding-left: 14px; }
+.detail li { word-break: break-all; }
+.detail a { color: #ffea00; }
+
+/* THE HANDLES. `.routes` and `.topics` are the two lists in the API section:
+   long, and every entry one string that must not be wrapped into ambiguity, so
+   the rows keep word-break: break-all and gain a hanging indent — a wrapped
+   topic is still visibly one topic. */
+.detail .routes li,
+.detail .topics li { margin-bottom: 3px; padding-left: 1.2em; text-indent: -1.2em; }
+/* THE METHOD IS COLOURED BY WHAT IT DOES, not by which verb it is: everything
+   that only looks is one colour and everything that CHANGES the bench is the
+   warning colour — the GET-reads / POST-acts split the server enforces, said
+   where a person is choosing what to click. */
+.detail .verb { display: inline-block; min-width: 4.5ch; }
+.detail .verb-get,
+.detail .verb-head { color: var(--tone-ok); }
+.detail .verb-post,
+.detail .verb-put,
+.detail .verb-patch,
+.detail .verb-delete { color: var(--tone-warm); }
+
+/* --------------------------------------------------------------- log pane */
+.log-note { color: var(--dimmer); font-size: 11px; }
+.log {
+  flex: 1; margin: 0; overflow: auto; padding: 8px 10px;
+  background: #0d0d0d; font: 11.5px/1.5 var(--mono);
+  white-space: pre-wrap; word-break: break-word;
+}
+.log .l { display: block; }
+

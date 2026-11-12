@@ -5,6 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>APK.audio — DockTor</title>
 <link rel="stylesheet" href="manager.css">
+<link rel="stylesheet" href="css/panes.css">
+<link rel="stylesheet" href="css/cards.css">
+<link rel="stylesheet" href="css/ports.css">
+<link rel="stylesheet" href="css/detail.css">
+<link rel="stylesheet" href="css/pace.css">
+<link rel="stylesheet" href="css/dialogs.css">
+<link rel="stylesheet" href="css/volumes.css">
+<link rel="stylesheet" href="css/lasso.css">
 <!-- RELATIVE, NOT ROOT-ABSOLUTE, which is what lets this page be mounted
   somewhere else: APK:OS relays the manager at /manager/ so the shell can frame
   it, and under that prefix a root-absolute asset asks the OS for a stylesheet
@@ -421,6 +429,26 @@
   <div id="queue-body" class="queue-body"></div>
 </dialog>
 
+<!-- THE CLIENT IS SEVERAL CLASSIC SCRIPTS SHARING ONE GLOBAL SCOPE, cut from
+  one file along its panels. ORDER IS LOAD ORDER: js/core.js ($, state, get,
+  post) first, manager.js (boot) last, because only boot() runs anything. -->
+<script src="js/core.js"></script>
+<script src="js/log.js"></script>
+<script src="js/cards.js"></script>
+<script src="js/bench-health.js"></script>
+<script src="js/dark-stacks.js"></script>
+<script src="js/stale-images.js"></script>
+<script src="js/telemetry.js"></script>
+<script src="js/grid.js"></script>
+<script src="js/views.js"></script>
+<script src="js/donuts.js"></script>
+<script src="js/ports.js"></script>
+<script src="js/volumes.js"></script>
+<script src="js/detail.js"></script>
+<script src="js/pod-pane.js"></script>
+<script src="js/scan.js"></script>
+<script src="js/actions.js"></script>
+<script src="js/menus.js"></script>
 <script src="manager.js"></script>
 </body>
 </html>

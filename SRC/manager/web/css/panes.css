@@ -1,0 +1,178 @@
+/* Part of the APK.audio project — http://APK.audio — made by Anthony Kuzub */
+/* MIT Licence. Full text in LICENSE at the root. */
+/* DockTor's client — the panes and the bands above the grid. Linked by index.html after manager.css, in the
+ * order the one stylesheet had: the cascade is the file order. */
+
+/* ------------------------------------------------------------------ panes */
+.split {
+  display: grid;
+  grid-template-columns: minmax(320px, 1.05fr) minmax(340px, 1fr);
+  gap: 6px;
+  min-height: 0;
+}
+@media (max-width: 900px) { .split { grid-template-columns: 1fr; } }
+
+.pane, .log-pane {
+  display: flex; flex-direction: column; min-height: 0;
+  background: var(--panel);
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+}
+.pane-head {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+  padding: 7px 9px; border-bottom: 1px solid var(--edge);
+}
+.pane-head h2 {
+  margin: 0; font-size: 12.5px; font-weight: 700; color: #00e5ff;
+}
+.pane-head h2 small { color: var(--dimmer); font-weight: 400; }
+.pane-head .btn:last-child, .pane-head .btn + .btn { margin-left: 0; }
+.pane-head > .btn { margin-left: auto; }
+.pane-head > .btn ~ .btn { margin-left: 0; }
+.scan-state { color: var(--dimmer); font-size: 11px; }
+
+/* POD TOGGLES, one row under the pane head. Checkboxes and not buttons, so each
+ * one says its state to a screen reader; the hue edge matches its lasso. */
+.pod-filter {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 5px;
+  padding: 6px 9px; border-bottom: 1px solid var(--edge);
+  color: var(--dim); font-size: 12px;
+}
+.pod-filter[hidden] { display: none; }
+.pod-filter-lead { white-space: nowrap; margin-right: 2px; }
+.pod-filter > label { display: inline-flex; cursor: pointer; }
+.pod-filter input {
+  position: absolute; width: 1px; height: 1px;
+  margin: 0; padding: 0; border: 0;
+  clip-path: inset(50%); overflow: hidden; white-space: nowrap;
+}
+.pod-filter input + span {
+  border: 1px solid color-mix(in srgb, var(--group, #6f7480) 45%, transparent);
+  border-radius: 5px; background: #333; color: var(--dimmer);
+  font: 600 11.5px var(--sans); white-space: nowrap; padding: 4px 8px;
+  text-decoration: line-through;
+}
+.pod-filter input:checked + span {
+  border-color: var(--group, #6f7480); color: var(--ink); text-decoration: none;
+  background: color-mix(in srgb, var(--group, #6f7480) 22%, #333);
+}
+.pod-filter input:not(:checked) + span:hover { color: var(--ink); }
+.pod-filter input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+.pod-filter .btn { padding: 3px 8px; font-size: 11px; margin-left: 0; }
+.pod-filter .btn:first-of-type { margin-left: auto; }
+.lasso[hidden] { display: none; }
+.lasso.has-issues { border-color: var(--tone-warm); }
+.lasso-issues { display: grid; gap: 6px; margin: 0 0 8px; cursor: default; }
+.lasso-issues .dark-stack { margin: 0; }
+.detail .lasso-issues { margin: 8px 0 0; }
+.pod-issue { margin-bottom: 8px; }
+.pod-issue .lasso-head { margin-bottom: 4px; }
+.pod-runtime { width: 100%; border-collapse: collapse; font-size: 11px; }
+.pod-runtime th { text-align: left; color: var(--dim); font-weight: 600; padding: 3px 6px; border-bottom: 1px solid var(--edge); }
+.pod-runtime td { padding: 3px 6px; border-bottom: 1px solid var(--edge); color: var(--ink); vertical-align: top; }
+.pod-runtime a { color: #00e5ff; text-decoration: none; }
+.pod-runtime a:hover { text-decoration: underline; }
+
+/* ------------------------------------------------------- what is NOT here
+ * ABOVE the grid and not in it, because it is not a card: a card is a container
+ * and every row here is the absence of several. Between the pane head and the
+ * cards, so it is read before the green ones — the failure this exists for was
+ * a dashboard that looked healthy while three stacks were gone.
+ * NO COLOUR LITERAL FOR A STATE: --tone-hot and --tone-warm arrive at boot and
+ * mean here what they mean on a card. */
+.dark-stacks { padding: 8px 8px 0; background: var(--ground); }
+/* On the right the three bands are ONE scrollport above the detail: three
+ * scrollbars stacked in half a pane was three things to drag. The detail keeps
+ * a floor, so a long issue list cannot squeeze the inspector to nothing, and
+ * the wrapper goes when every band in it is hidden. */
+.bench-bands {
+  flex: 0 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden;
+  border-bottom: 1px solid var(--edge); background: var(--ground);
+}
+.bench-bands:not(:has(> :not([hidden]))) { display: none; }
+.detail-pane > .detail { min-height: 35%; }
+/* THE POD ISSUES IN AS MANY COLUMNS AS FIT — three at a normal pane width, one
+ * on a narrow one. min(…, 100%) keeps a single column from overflowing. */
+#pod-issues {
+  display: grid; gap: 8px; align-items: start;
+  grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
+  padding-bottom: 8px;
+}
+#pod-issues .pod-issue { margin: 0; min-width: 0; }
+/* A compose command in a third of a pane: wrap it rather than scroll it. */
+#pod-issues .dark-stack code { white-space: pre-wrap; word-break: break-all; overflow-x: visible; }
+/* The reason, once, above the rows it applies to. */
+.dark-lead {
+  margin: 0 0 5px; font: 11px/1.45 var(--sans); color: var(--dim);
+}
+.dark-lead.stranded b, .dark-lead b { color: var(--tone-warm); }
+.dark-lead.stranded b { color: var(--tone-hot); }
+.dark-lead + .dark-lead, .dark-stack + .dark-lead { margin-top: 9px; }
+/* THE ONE LINE ON THIS BAND THAT IS ABOUT THE READER: it appears only when the
+ * process serving this page is why a stack below it is dark, so it is indented
+ * under the paragraph it qualifies. */
+.dark-lead.self-held {
+  margin-top: 6px; margin-left: 14px; padding-left: 9px;
+  border-left: 2px solid var(--tone-warm);
+}
+.dark-stack {
+  border: 1px solid var(--tone-hot); border-left-width: 3px; border-radius: 4px;
+  padding: 6px 9px; margin-bottom: 5px; background: var(--panel);
+}
+.dark-stack.driven { border-color: var(--tone-warm); }
+/* STALE IS ITS OWN COLOUR because it is its own KIND of wrong. Hot is "this is
+ * gone", warm is "this should have come back", and neither fits a container
+ * running perfectly on the wrong code — borrowing one puts two unrelated
+ * faults in one bucket. The band reuses the dark-stack box so the two read as
+ * one family; only the accent separates them. */
+.stale-images { background: var(--ground); }
+/* The band is a body row of its own between the top bar and the panes; the
+ * row only exists while the band is shown, so a clean bench costs no gap. */
+body:has(> #stale-images:not([hidden])) {
+  grid-template-rows: auto auto minmax(0, 1fr) minmax(140px, 32vh);
+}
+.dark-lead.stale b { color: var(--tone-stale); }
+.dark-stack.stale { border-color: var(--tone-stale); }
+.dark-stack.stale h3 { color: var(--tone-stale); }
+/* The file that decided the verdict. Selectable for the reason the compose
+ * command is: a path somebody is about to paste into an editor. */
+.dark-stack .newest { margin-top: 3px; color: var(--dimmer); font-size: 10px; }
+.dark-stack .newest code {
+  display: inline; padding: 0; background: none; user-select: all;
+  font: 10px var(--mono); color: var(--dim);
+}
+.dark-stack h3 {
+  margin: 0 0 2px; font: 700 12px var(--sans); color: var(--tone-hot);
+  display: flex; align-items: baseline; gap: 7px;
+}
+.dark-stack.driven h3 { color: var(--tone-warm); }
+.dark-stack h3 small { font: 400 10px var(--sans); color: var(--dimmer); }
+.dark-stack p { margin: 0; font-size: 11px; color: var(--dim); }
+.dark-stack .absent { color: var(--dimmer); font-family: var(--mono); font-size: 10px; }
+/* `.dark-stack code` below is a BLOCK, because there it is a command on its own
+ * line. An image name quoted mid-sentence is not, and inheriting that rule
+ * broke the sentence across three lines. */
+.dark-stack .absent code {
+  display: inline; padding: 0; background: none;
+  font: inherit; color: var(--dim); user-select: all;
+}
+/* THE COMMAND IS SELECTABLE TEXT AND NOT ONLY A BUTTON. The clipboard API needs
+ * a secure context and this page is served over http on a loopback port, so on
+ * the bench where it matters navigator.clipboard is undefined and a copy button
+ * silently does nothing. */
+.dark-stack code, code.self-held-cmd {
+  display: block; overflow-x: auto; white-space: pre; user-select: all;
+  font: 11px/1.5 var(--mono); color: var(--ink); background: var(--ground);
+  border-radius: 3px; padding: 5px 7px; margin-top: 4px;
+}
+/* It belongs to the paragraph above it, so it is indented onto the same rule. */
+code.self-held-cmd { margin-left: 14px; margin-bottom: 9px; max-width: 260px; }
+
+/* THE FIX SITS ON THE ROW THAT NAMES THE FAULT — one line, button first,
+ * because a person who came to press something should not read a sentence to
+ * find out where. The trailing clause is a caption, not the control. */
+.dark-stack .dark-fix {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 5px;
+}
+.dark-stack .dark-fix span { font-size: 11px; color: var(--dimmer); }
+

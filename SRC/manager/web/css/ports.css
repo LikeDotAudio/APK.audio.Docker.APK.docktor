@@ -1,0 +1,114 @@
+/* Part of the APK.audio project — http://APK.audio — made by Anthony Kuzub */
+/* MIT Licence. Full text in LICENSE at the root. */
+/* DockTor's client — the donuts, the port table and the pulse. Linked by index.html after manager.css, in the
+ * order the one stylesheet had: the cascade is the file order. */
+
+/* ------------------------------------------------- donuts and the port table
+ * TWO MORE READINGS OF THE GRID PANE, in exactly the space the cards occupy —
+ * same scroll box, same ground. Only one of the three is ever un-hidden; see
+ * the [hidden] rule at the top of this file.
+ * A SLICE COLOUR IS THE STACK AND ARRIVES INLINE: nothing here spells a hue.
+ * This file supplies the greys, the geometry and the weight only. */
+.donuts, .ports, .volumes {
+  overflow: auto; padding: 10px; background: var(--ground); flex: 1;
+}
+.donuts { display: grid; gap: 12px; align-content: start;
+          grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); }
+
+.donut {
+  background: var(--card); border: 1px solid var(--edge); border-radius: 6px;
+  padding: 10px 12px;
+}
+.donut h3 {
+  margin: 0 0 8px; font: 700 12.5px var(--sans); letter-spacing: .3px;
+  color: var(--ink);
+}
+
+/* THE NUMBER GOES IN THE HOLE. A donut whose centre is empty is a pie chart
+ * with a bite out of it — the hole is the only place the TOTAL can sit and
+ * still read as the thing the slices divide. */
+.ring { position: relative; width: 168px; margin: 2px auto 10px; }
+.ring svg { display: block; width: 100%; height: auto; }
+.ring .track { stroke: var(--edge); }
+.ring .centre {
+  position: absolute; inset: 0; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; text-align: center;
+  pointer-events: none;
+}
+.ring .centre b { font: 700 19px var(--mono); color: var(--ink); }
+.ring .centre span { font-size: 9.5px; color: var(--dimmer); max-width: 96px; }
+
+.legend { list-style: none; margin: 0; padding: 0; }
+.legend li {
+  display: grid; grid-template-columns: 10px minmax(0, 1fr) auto 46px;
+  align-items: baseline; gap: 6px;
+  padding: 2px 3px; border-radius: 3px; cursor: pointer;
+}
+.legend li:hover { background: #22222a; }
+.legend li.rolled { cursor: default; color: var(--dimmer); }
+.legend .swatch { width: 9px; height: 9px; border-radius: 2px; align-self: center; }
+.legend .who { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11.5px; }
+.legend .who small { color: var(--dimmer); }
+.legend b { font: 700 11.5px var(--mono); }
+.legend .share { font: 600 10.5px var(--mono); color: var(--dimmer); text-align: right; }
+
+/* A CAPTION THAT SAYS WHAT THE RING IS NOT. Both totals are read as "of the
+ * box" by anybody who has met a task manager, and neither is: CPU is per-core
+ * and RAM is containers-only. Small, and not optional. */
+.note { margin: 8px 0 0; color: var(--dimmer); font-size: 10.5px; line-height: 1.45; }
+.note b { color: var(--dim); }
+.note.wide { grid-column: 1 / -1; }
+
+/* ------------------------------------------------------------- port table */
+/* 🌳 THE PORTS TREE — pod → container → port → endpoint. Indented by the
+ * list, one guide line per level so a deep leaf still says whose it is. */
+.port-tree-bar { display: flex; gap: 6px; margin-bottom: 8px; }
+.port-tree { font-size: 12px; }
+.port-tree ul { list-style: none; margin: 0; padding: 0 0 0 16px; border-left: 1px solid #262630; }
+.port-tree details.pod { margin-bottom: 6px; }
+.port-tree summary { cursor: pointer; padding: 3px 4px; border-radius: 4px; }
+.port-tree summary:hover { background: #1c1c23; }
+.port-tree details.pod > summary { font: 700 12.5px var(--sans); }
+.port-tree details.pod > summary small { color: var(--dimmer); font-weight: 400; margin-left: 6px; }
+.port-tree .swatch {
+  display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 6px;
+  background: var(--group, var(--dimmer));
+}
+.port-tree .who { cursor: pointer; font-weight: 600; }
+.port-tree .who:hover { color: var(--accent); text-decoration: underline; }
+.port-tree .net { color: var(--dimmer); margin-left: 6px; }
+.port-tree .chips { margin-left: 8px; }
+.port-tree .chip {
+  display: inline-block; margin-right: 4px; padding: 0 5px; border-radius: 3px;
+  font: 600 10.5px var(--mono); color: var(--accent); background: #22222b;
+}
+.port-tree .chip.unnamed { color: var(--dimmer); }
+.port-tree .port-node { padding: 3px 0; }
+.port-tree .port-line { display: flex; gap: 10px; align-items: baseline; }
+/* 8080 and 8100 differ in one glyph: the port is monospaced and heaviest. */
+.port-tree .port { font: 700 13px var(--mono); color: var(--accent); white-space: nowrap; }
+.port-tree .port small { font: 400 10px var(--mono); color: var(--dimmer); }
+.port-tree .target { font: 600 11px var(--mono); color: var(--dim); }
+.port-tree .target.via { font-family: var(--sans); font-weight: 500; color: var(--dimmer); }
+.port-tree .shared { color: var(--tone-hot); font-size: 11px; }
+.port-tree .down { color: var(--dimmer); }
+.port-tree .ep { display: flex; gap: 12px; align-items: baseline; padding: 1px 0; }
+.port-tree .what.unnamed { color: var(--dimmer); font-style: italic; }
+.port-tree .open { white-space: nowrap; }
+.port-tree .open a { color: var(--tone-live); text-decoration: none; font-weight: 600; }
+.port-tree .open a:hover { text-decoration: underline; }
+/* A GUESSED SCHEME IS OFFERED AND MARKED, dimmer than a declared endpoint. */
+.port-tree .open a.guess { color: var(--dimmer); font-weight: 500; }
+.port-tree .linky {
+  background: none; border: 0; padding: 0; cursor: pointer;
+  color: var(--dim); font: 600 12px var(--sans);
+}
+.port-tree .linky:hover { color: var(--ink); text-decoration: underline; }
+
+/* PULSE IS "ALIVE", the one thing on a card no still frame can fake: a frozen
+ * tab and a stopped container look identical until something moves. Only the
+ * states palette.py marks as running carry it. */
+@keyframes breathe { 0%,100% { opacity: 1; } 50% { opacity: .38; } }
+.pulse { animation: breathe 2.6s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .pulse { animation: none; } }
+

@@ -1,0 +1,192 @@
+/* Part of the APK.audio project — http://APK.audio — made by Anthony Kuzub */
+/* MIT Licence. Full text in LICENSE at the root. */
+/* DockTor's client — the pace clock and the tone classes. Linked by index.html after manager.css, in the
+ * order the one stylesheet had: the cascade is the file order. */
+
+/* ------------------------------------------------------- the pace clock
+ * A SWIM PACE CLOCK, AND IT IS THE LOG LEGEND RATHER THAN AN ORNAMENT. Four
+ * hands fifteen seconds apart; whichever was at the top when the server wrote
+ * a line is the colour that line is drawn in. So a block of red and a block of
+ * green are different quarters of the minute, two blocks of red thirty lines
+ * apart are a minute apart, and a wall of one colour is a burst inside fifteen
+ * seconds. A timestamp per line says the same thing in eight characters that
+ * push the output off the right edge.
+ * THE LINE KEEPS THE COLOUR IT LANDED IN: repainting on the quarter would make
+ * every line agree with the dial and mean nothing — the content is in the
+ * disagreement between an old line and the hand that is up now.
+ * THE THREE HEXES ARE THIS FILE'S OWN (the orange quarter is the brand accent,
+ * var(--accent) off /api/palette), and that is not the exception the header
+ * forbids: they are not states, and palette.py has no opinion about the third
+ * quarter of a minute. Spelled once here, read by both the dial and the log, so
+ * the legend cannot drift from the thing it is a legend for. */
+:root {
+  --lane-orange: var(--accent); /* the brand accent, /api/palette (brand.json) */
+  --lane-yellow: #fdd835;
+  --lane-green:  #43a047;
+  --lane-blue:   #1e88e5;
+}
+
+.log-body { display: flex; flex: 1; min-height: 0; gap: 6px; padding: 4px; background: #080a0d; }
+
+.swimlane {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: #0d0d0d;
+  border: 1px solid var(--edge);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.swimlane .log {
+  flex: 1;
+  border: none;
+  border-radius: 0;
+}
+
+.swimlane-header {
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--accent) 25%, transparent);
+  color: #ffffff;
+  padding: 4px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  user-select: none;
+}
+
+.swimlane-title-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.swimlane-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.swimlane-header.recovery-header {
+  background: rgba(230, 81, 0, 0.22);
+  border-bottom: 1px solid rgba(255, 87, 34, 0.4);
+  color: #ffab40;
+}
+
+.swimlane-header.errors-header {
+  background: rgba(198, 40, 40, 0.25);
+  border-bottom: 1px solid rgba(239, 83, 80, 0.4);
+  color: #ff8a80;
+}
+
+.swimlane-badge {
+  background: rgba(255, 255, 255, 0.1);
+  padding: 1px 6px;
+  border-radius: 10px;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.swimlane-badge.recovery-badge {
+  background: rgba(255, 87, 34, 0.25);
+  color: #ffd180;
+  border: 1px solid rgba(255, 87, 34, 0.4);
+}
+
+.swimlane-badge.errors-badge {
+  background: rgba(198, 40, 40, 0.3);
+  color: #ff8a80;
+  border: 1px solid rgba(239, 83, 80, 0.5);
+}
+
+.rec-tag {
+  display: inline-block;
+  font-size: 9.5px;
+  font-weight: 800;
+  padding: 1px 5px;
+  border-radius: 3px;
+  margin-right: 5px;
+  background: rgba(255, 171, 64, 0.2);
+  color: #ffab40;
+  border: 1px solid rgba(255, 171, 64, 0.4);
+}
+
+.log .l.err .rec-tag {
+  background: rgba(244, 67, 54, 0.3);
+  color: #ff5252;
+  border-color: #ff5252;
+}
+
+.recovery-log {
+  background: #0d0907 !important;
+}
+
+.log .l.q0 { color: var(--lane-orange); }
+.log .l.q1 { color: var(--lane-yellow); }
+.log .l.q2 { color: var(--lane-green); }
+.log .l.q3 { color: var(--lane-blue); }
+
+/* AFTER the quarters, and the order is the whole rule: the two selectors weigh
+ * the same, so this line is the only thing keeping a failure the colour of a
+ * failure. A quarter is when a line arrived; `err` is what it says. */
+.log .l.err { color: #ff3333 !important; font-weight: 600; }
+
+.pace {
+  flex: 0 0 auto;
+  display: flex; flex-direction: column; align-items: center; gap: 5px;
+  width: clamp(128px, 23vh, 240px);
+  padding: 8px 9px;
+  background: var(--panel);
+  border-left: 1px solid var(--edge);
+}
+/* Below this the dial is smaller than its own numerals are legible, and a
+ * legend you cannot read is worse than none — the log takes the width. */
+@media (max-width: 760px) { .pace { display: none; } }
+
+.pace svg { display: block; width: 100%; height: auto; }
+.pace-note {
+  color: var(--dimmer); font-size: 9px; line-height: 1.35; text-align: center;
+}
+
+.pace .bezel { fill: var(--panel); stroke: var(--edge); stroke-width: 10; }
+.pace .face  { fill: #0d0d0d; stroke: var(--dim); stroke-width: 2; }
+.pace .tick       { stroke: var(--dim); }
+.pace .tick.major { stroke: var(--ink); }
+.pace .num   { fill: var(--ink); font: 700 44px var(--sans); }
+.pace .brand { fill: var(--dimmer); font: italic 700 26px var(--sans); text-anchor: middle; }
+.pace .pin     { fill: var(--ink); }
+.pace .pin-cap { fill: #0d0d0d; }
+
+/* FIVE HANDS, ONE KEYFRAME, AND NO TIMER AT ALL. The hands are a CSS rotation
+ * whose phase manager.js sets ONCE from the wall clock, by handing each one a
+ * negative animation-delay. Nothing ticks afterwards — this is the page you
+ * open when the bench is on fire, and a dial costing a repaint a second is a
+ * dial competing with the log for the same frame. It also means the log colour
+ * needs no shared state to agree with the dial.
+ * The minute hand is the same rotation over an hour, so it crawls rather than
+ * steps: a pace clock has no second-by-second tick to be true to. */
+.pace .sweep, .pace .minute { transform-origin: 250px 250px; }
+.pace .sweep  { animation: pace-sweep 60s linear infinite; stroke: #0d0d0d; stroke-width: 1; }
+.pace .minute { animation: pace-sweep 3600s linear infinite; fill: var(--ink); stroke: var(--ground); stroke-width: 1.5; }
+
+.pace .sweep.orange, .pace .sweep.red { fill: var(--lane-orange); }
+.pace .sweep.yellow { fill: var(--lane-yellow); }
+.pace .sweep.green  { fill: var(--lane-green); }
+.pace .sweep.blue   { fill: var(--lane-blue); }
+
+@keyframes pace-sweep { to { transform: rotate(360deg); } }
+
+/* ------------------------------------------------------------- tone classes
+ * The ONE place a tone name becomes a colour, reading the variable
+ * /api/palette wrote. Every surface comes through here. */
+.t-ok   { color: var(--tone-ok); }
+.t-live { color: var(--tone-live); }
+.t-warm { color: var(--tone-warm); }
+.t-hot  { color: var(--tone-hot); }
+.t-idle { color: var(--tone-idle); }
+.t-stale { color: var(--tone-stale); }
+.t-unknown { color: #9aa0aa; }
+
