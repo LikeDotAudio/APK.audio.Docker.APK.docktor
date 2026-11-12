@@ -202,6 +202,58 @@ def _close_event_publisher():
     except Exception:
         pass
 
+# ---------------------------------------------------------------------------
+# EVERY EVENT IS ALSO A LOG LINE (ROAD-3695 step 6). The SDK's LogLine on
+# APK.audio/System/Log/docktor/{level} (apkaudio_contracts.report, the twin of
+# contracts/src/report.ts), so UTILITY.Log tails DockTor beside every plugin
+# and app. ContainerManager stays the event stream and DockTor's own log sheet
+# its container view. The level is the event's own word: FAILED / ERROR is
+# error, REFUSED / TAKEN / MISSING / DROPPED / BACKOFF / NEEDS_REBUILD / a
+# non-zero exit is warn, the periodic samples are debug, the rest info.
+# ---------------------------------------------------------------------------
+LOG_SOURCE = "docktor"
+_PERIODIC = ("RESOURCES", "STATUS_PUBLISHED", "DEVICE_PING", "VOLUME_HISTORY_TRIMMED")
+_WARN_WORDS = ("REFUSED", "TAKEN", "MISSING", "DROPPED", "BACKOFF", "NEEDS_REBUILD", "PREEMPT",
+               "HELD_AGAINST", "CANCELL", "TAKEOVER", "REMOUNTING")
+
+
+def log_level(event, details=None):
+    """The LogLine level an event is said at."""
+    word = str(event or "").upper()
+    details = details if isinstance(details, dict) else {}
+    if "FAIL" in word or "ERROR" in word:
+        return "error"
+    for key in ("exit_code", "returncode", "status"):
+        code = details.get(key)
+        if isinstance(code, int) and not isinstance(code, bool) and code != 0 and word.endswith("RESULT"):
+            return "warn"
+    if any(w in word for w in _WARN_WORDS):
+        return "warn"
+    if word in _PERIODIC:
+        return "debug"
+    return "info"
+
+
+def log_line(event, details=None):
+    """The ReportMessage dict for one event, or None without the contracts package."""
+    try:
+        from apkaudio_contracts import report as contract
+    except Exception:
+        return None
+    details = details if isinstance(details, dict) else {}
+    subject = None
+    for key in ("container", "stack", "name", "service", "script", "broker"):
+        if isinstance(details.get(key), str) and details[key]:
+            subject = details[key]
+            break
+    text = json.dumps(details, default=str) if details else ""
+    try:
+        return contract.log_line(LOG_SOURCE, log_level(event, details), f"{event}" + (f" — {subject}" if subject else ""),
+                                 subject=subject, detail=text or None)
+    except Exception:
+        return None
+
+
 def emit(event, details=None):
     """Publish one thing that happened, and print it in the house format."""
     message = {
@@ -232,4 +284,10 @@ def emit(event, details=None):
             info.wait_for_publish(timeout=2)
         except Exception as err:
             print(f"\u26A0\uFE0F MQTT Publish Error: {err}")
+        line = log_line(event, details)
+        if line is not None:
+            try:
+                client.publish(line["topic"], line["payload"], retain=False)   # not waited for: a log line is a glance
+            except Exception:
+                pass
     return message
