@@ -3,9 +3,12 @@
 # MIT Licence. Full text in LICENSE at the root.
 # 🧩 apps.sh's RENDERER. One document per plane, then rows out of the documents.
 # Run by apps.sh after its gather_* functions, never alone: every plane's payload
-# arrives in the ENVIRONMENT (APK_PLANE_*), with APK_PLANE_MODE (rows | json)
-# and APK_PLANE_WANT (one container, or empty for all). It was the heredoc at
-# the foot of apps.sh; the code is unchanged.
+# arrives as a FILE named after its variable (APK_PLANE_*) in the folder
+# APK_PLANE_DIR names, with APK_PLANE_MODE (rows | json) and APK_PLANE_WANT (one
+# container, or empty for all) in the environment. Files, not the environment
+# (ROAD-3776): the BareMetal roster is ~254 KB and Linux caps one environment
+# string at 128 KB, so exporting it broke every exec after it. It was the
+# heredoc at the foot of apps.sh.
 
 import json
 import os
@@ -14,7 +17,19 @@ MODE = os.environ.get("APK_PLANE_MODE", "rows")
 documents = {}
 
 
+PLANE_DIR = os.environ.get("APK_PLANE_DIR", "")
+
+
 def env(name):
+    """One gathered plane variable: its file in APK_PLANE_DIR, else empty.
+    The environment is the fallback only for a hand run with small values."""
+    if PLANE_DIR:
+        try:
+            with open(os.path.join(PLANE_DIR, name), encoding="utf8",
+                      errors="replace") as handle:
+                return handle.read()
+        except FileNotFoundError:
+            return ""
     return os.environ.get(name, "")
 
 

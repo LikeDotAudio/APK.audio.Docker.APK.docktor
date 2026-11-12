@@ -102,8 +102,6 @@ gather_baremetal() {
     if [ -n "$APK_PLANE_PROTOCOLS_URL" ]; then
         APK_PLANE_PROTOCOLS="$(curl -fsS --max-time 12 "${APK_PLANE_PROTOCOLS_URL}.json" 2>/dev/null)"
     fi
-    export APK_PLANE_BAREMETAL_URL APK_PLANE_BAREMETAL
-    export APK_PLANE_PROTOCOLS_URL APK_PLANE_PROTOCOLS
 }
 
 # ── THE BROKER: its own $SYS tree, plus a real connection per listener.
@@ -150,7 +148,6 @@ gather_mqtt() {
     elif [ -n "$native" ]; then
         APK_PLANE_MQTT_SYS_ABSENT="mosquitto-clients is not installed on this host"
     fi
-    export APK_PLANE_MQTT_LISTENERS APK_PLANE_MQTT_SYS APK_PLANE_MQTT_SYS_ABSENT
 }
 
 # ── THE PORTAL: the trees nginx actually serves.
@@ -165,7 +162,7 @@ gather_portal() {
     container_is_up "$container" || return 0
 
     APK_PLANE_PORTAL_BASE="$(endpoint_uri "$container" 'Web Portal')"
-    [ -n "$APK_PLANE_PORTAL_BASE" ] || { export APK_PLANE_PORTAL_BASE; return 0; }
+    [ -n "$APK_PLANE_PORTAL_BASE" ] || return 0
 
     local trees
     # for d in */, not find -printf: nginx:alpine ships busybox find, which has
@@ -203,7 +200,6 @@ gather_portal() {
         APK_PLANE_PORTAL_TREES+="${tree}"$'\t'"${code}"$'\t'"${encoded}"$'\n'
     done <<<"$trees"
 
-    export APK_PLANE_PORTAL_BASE APK_PLANE_PORTAL_STAMP APK_PLANE_PORTAL_TREES
 }
 
 
@@ -237,7 +233,6 @@ gather_nmos() {
 
     APK_PLANE_NMOS_QUERY="$query"
     if [ -z "$query" ]; then
-        export APK_PLANE_NMOS_QUERY APK_PLANE_NMOS
         return 0
     fi
 
@@ -369,7 +364,6 @@ if REGISTRATION:
 print(json.dumps(document))
 NMOSPY
 )"
-    export APK_PLANE_NMOS_QUERY APK_PLANE_NMOS
 }
 
 # ── NETBOX: the web application, and whether anything works its queue.
@@ -392,7 +386,6 @@ gather_netbox() {
 
     APK_PLANE_NETBOX_BASE="$(endpoint_uri "$container" 'NetBox')"
     if [ -z "$APK_PLANE_NETBOX_BASE" ]; then
-        export APK_PLANE_NETBOX_BASE
         return 0
     fi
 
@@ -422,8 +415,6 @@ gather_netbox() {
         fi
     fi
 
-    export APK_PLANE_NETBOX_BASE APK_PLANE_NETBOX_LOGIN \
-           APK_PLANE_NETBOX_STATUS APK_PLANE_NETBOX_CODE
 }
 
 gather_discovery() {
@@ -438,7 +429,6 @@ gather_discovery() {
     if [ -n "$APK_PLANE_DISCOVERY_URL" ]; then
         APK_PLANE_DISCOVERY="$(curl -fsS --max-time 3 "http://127.0.0.1:8120/api/status" 2>/dev/null)"
     fi
-    export APK_PLANE_DISCOVERY_URL APK_PLANE_DISCOVERY
 }
 
 gather_baremetal
@@ -451,7 +441,20 @@ gather_discovery
 # ==============================================================================
 # THE RENDERER, apps_render.py beside this file. One document per plane, then
 # rows out of the documents.
-# ⚠️ Payloads travel in the ENVIRONMENT: it was a heredoc, which owns stdin, and
-#    a <<< beside it REPLACED it — python was handed the JSON as its own source.
+# ⚠️ Payloads travel in FILES, one per APK_PLANE_* variable in a per-run folder
+#    named by APK_PLANE_DIR (ROAD-3776). Never export them: the BareMetal roster
+#    is ~254 KB and Linux caps one environment string at 128 KB (MAX_ARG_STRLEN),
+#    so an exported plane made every exec after it — grep, curl, the renderer —
+#    fail "Argument list too long" and the app plane came back empty. Not stdin
+#    either: it was a heredoc once, and a <<< beside it REPLACED it.
 # ==============================================================================
-APK_PLANE_MODE="$MODE" APK_PLANE_WANT="$WANT" python3 "$MANAGEMENT_SCRIPTS_DIR/apps_render.py"
+_PLANE_DIR="$(mktemp -d "${TMPDIR:-/tmp}/apps-planes.XXXXXX")" || {
+    echo "apps.sh: cannot make a folder for the plane payloads" >&2
+    exit 1
+}
+trap 'rm -rf "$_ENDPOINT_CACHE" "$_PLANE_DIR"' EXIT
+for _plane in "${!APK_PLANE_@}"; do
+    printf '%s' "${!_plane}" > "$_PLANE_DIR/$_plane"
+done
+APK_PLANE_DIR="$_PLANE_DIR" APK_PLANE_MODE="$MODE" APK_PLANE_WANT="$WANT" \
+    python3 "$MANAGEMENT_SCRIPTS_DIR/apps_render.py"
