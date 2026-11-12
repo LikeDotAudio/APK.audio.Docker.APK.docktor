@@ -202,6 +202,15 @@ the dashboard runs its baked copy). Verified: `SRC/check.sh` (36 unit tests, bas
 From this repository's own commits (the commit message is the record):
 
 - bus.emit(): every DockTor event is also an SDK LogLine on System/Log/docktor/{level} (ROAD-3695 step 6) (`146b5c7`)
+- wiki: lanes, README and smoke result refreshed (wiki.py + smoke.py) (`a0b7658`)
+- docs(smoke): pass — results in the wiki (`f5369a9`)
+- ROAD-3750: DockTor's client split along its panels into ordered classic scripts and stylesheets (`d9c44e3`)
+- ROAD-3751: readers.py becomes the readers/ package, cut by what is read (`decff13`)
+- ROAD-3751: api.py becomes the api/ package, cut by route group (`fc4b5d7`)
+- ROAD-3751: K8/_common.sh sources its parts; the broker block stays in it (`a51e2a9`)
+- ROAD-3751: apps.sh's renderer heredoc becomes apps_render.py beside it (`93fa4cf`)
+- ROAD-3776: apps.sh hands the gathered planes to apps_render.py in files, not the environment (`342bd70`)
+- apps.sh: an endpoint label may carry its stack after it — the broker's app plane is back (`7fcf505`)
 
 ## Releases
 - **Released `2.0.0`, tag `v2.0.0`** (2026-11-01, ROAD-3452, the owner's V2) — no SDK pin; every manifest says 2.0.0; GitHub release `v2.0.0`.
