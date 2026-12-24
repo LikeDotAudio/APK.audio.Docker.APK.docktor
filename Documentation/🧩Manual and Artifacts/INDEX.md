@@ -8,5 +8,6 @@ How to use it and how it is built.
 | Page | What |
 |---|---|
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Architecture — MANAGER.Docktor |
+| [INTERFACES.md](INTERFACES.md) | APK.audio.Docker.APK.docktor — interfaces and deployment |
 | [SMOKE.md](SMOKE.md) | Smoke test — MANAGER.Docktor |
 <!-- /wiki:index -->
