@@ -101,4 +101,4 @@ The script starts and stops no container.
 
 - DockTor binds to the loopback address only.
 - One action runs at a time.
-- The broker and DockTor are protected from routine actions.
+- DockTor protects the broker and itself from routine actions.
