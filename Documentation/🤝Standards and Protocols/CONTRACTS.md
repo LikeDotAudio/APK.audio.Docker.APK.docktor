@@ -86,6 +86,37 @@ Portal-OsApi relays it at `GET /api/stack-containers`. The main API stays loopba
 The route table is `ROUTES` in `SRC/manager/api/__init__.py:115` and is served at `GET /api/routes`. No authentication; the
 loopback bind is the control.
 
+## Route table (`SRC/manager/api/__init__.py:115`)
+
+Every route also answers under `/api/v<API_VERSION>/`.
+
+| Method and path | What | Line |
+|---|---|---|
+| `GET /api/health` | the manager's own account of itself — answers before docker is asked | 116 |
+| `GET /api/routes` | this table | 118 |
+| `GET /api/palette` | the status colours and role emoji | 119 |
+| `GET /api/actions` | every verb the client may offer, with its label and its confirm text | 120 |
+| `GET /api/containers` | every container with its meters and app plane (&apps=0 for the fast scan) | 122 |
+| `GET /api/resources` | one docker stats sample, and the host core count and total RAM its percentages and byte totals are a share of | 124 |
+| `GET /api/stacks` | every stack the compose files DECLARE, whether its containers are here, which of them exited and were not restarted, whether any verb on this page can bring it back, and how full the disk under them is | 127 |
+| `GET /api/staleness` | whether each stack's image was built after the files its Dockerfile COPYs were last written -- a container can be ok and stale at once | 131 |
+| `GET /api/endpoints` | every address the ecosystem answers on | 134 |
+| `GET /api/endpoints/labels` | the label-driven endpoint list: [{container, stack, kind, url, label, purpose, running}] | 135 |
+| `GET /api/volumes` | every volume with its size, the four docker totals, the disk under them and the sampled history of all of it (&hours=, &fast=1) | 137 |
+| `GET /api/cost` | the CPU cost meter: CPU-minutes and container up-minutes since it started, charged at the price per CPU-minute in force when burned | 140 |
+| `GET /api/log` | the execution log's tail (&n=) | 143 |
+| `GET /api/stream` | the execution log as Server-Sent Events | 144 |
+| `GET /api/container/<name>` | one container in full — diagnosis, ports, networks, app plane, inspect | 145 |
+| `GET /api/surface/<name>` | one container's HTTP routes and the bus topics it is publishing | 147 |
+| `GET /api/ping/<name>` | locate the device behind a card and knock on the wire: alive, dead or unknown | 149 |
+| `GET /api/config-script/<name>` | the compose file or Dockerfile that built it, and its text | 151 |
+| `GET /api/queue` | the command queue: what is running, what is waiting in line and the last orders that finished, with who ordered each | 153 |
+| `POST /api/queue/cancel` | take one waiting order ({id}) out of the line before it runs | 156 |
+| `POST /api/chat` | one line onto the bus | 158 |
+| `POST /api/cost` | set the price per CPU-minute from now on ({price_per_cpu_minute}), or zero the meter ({reset: true}) | 159 |
+| `POST /api/log/clear` | clear the execution log | 162 |
+| `POST /api/action/<key>` | run one verb from ACTIONS, from CONTAINER_ACTIONS when a container is named, or from STACK_ACTIONS when a stack is. ONE AT A TIME — a verb that cannot run now is queued and runs when the bench is free | 163 |
+
 ## Ports
 
 | Port | Bind | What | Kept at |
@@ -113,11 +144,34 @@ The bus watchdog sends `BUS_WATCHDOG_DOWN` and `BUS_WATCHDOG_OK` events on the C
 | `TOPIC_ROOT`, `MQTT_HOST` / `APK_MQTT_HOST`, `MQTT_PORT` / `APK_MQTT_PORT` | `APK.audio/System`, `127.0.0.1`, 1883 | bus |
 | `APK_MQTT_USERNAME`, `APK_MQTT_PASSWORD`, `APK_DOCKTOR_MQTT_*` | blank (anonymous) | bus identities |
 | `APK_STATUS_HEARTBEAT_SECONDS` | 60 | status refresh (`report.py:230`) |
-| `APK_BUS_WATCHDOG_SECONDS`, `_REPEAT_SECONDS`, `_TIMEOUT`, `_COOKIE_BYTES`, `_URL` | 60, 600, 5, 6144, portal `/mqtt` | `bus_watchdog.py:37-46` |
+| `APK_BUS_WATCHDOG_SECONDS`, `APK_BUS_WATCHDOG_REPEAT_SECONDS`, `APK_BUS_WATCHDOG_TIMEOUT`, `APK_BUS_WATCHDOG_COOKIE_BYTES`, `APK_BUS_WATCHDOG_URL` | 60, 600, 5, 6144, portal `/mqtt` | `bus_watchdog.py:37-46` |
 | `APK_INSTRUMENT_IMAGE`, `APK_INSTRUMENT_BIND_ROOTS`, `APK_DOCKER_KEPT_DIR` | see below | Docker bus |
 | `APK_ALLOW_PUBLIC_BROKERS` | 0 | opt in to publish status to public brokers |
 | `APKAUDIO_MOUNT_LOCK_WAIT` | 1800 | seconds a mount waits for the lock |
 | `APKAUDIO_BUILD_CACHE_CLEAN` | dangling only | `off` or `all` |
+| `APKAUDIO_MANAGER_CONTAINER`, `APKAUDIO_BROKER_CONTAINER` | `DockTor`, `Broker-Mosquitto` | protected containers (`SRC/manager/api/actions.py:288-289`, `K8/_common.sh:55`) |
+| `APKAUDIO_BROKER_SERVICE`, `APKAUDIO_BROKER_STACK` | `mosquitto`, `DATABUS.Broker.MQTT` | which service is the broker (`K8/_common.sh:56-57`) |
+| `APKAUDIO_UNMANAGED_LABEL` | `apk.audio.managed_by=BareMetal-Manager` | containers that another manager owns (`SRC/manager/readers/watchdog.py:30`) |
+| `APKAUDIO_ORDERED_BY` | a terminal | who gave the order; recorded in events (`K8/kill-pid.sh:103`, `K8/launch.sh:86`) |
+| `APKAUDIO_NO_KABOOM` | 0 | leave a held port alone (`K8/up-stack.sh:82`) |
+| `APKAUDIO_NO_OPEN`, `APKAUDIO_NO_GATES`, `APKAUDIO_SKIP_STACKS` | 0, 0, empty | no browser, no gates, stacks to skip |
+| `APKAUDIO_REPOS_DIR` | the parent of the checkout | `fetch-and-run.sh:12` |
+| `APKAUDIO_PLUGIN_ROLES`, `APKAUDIO_UID`, `APKAUDIO_GID` | declared roles, 1000, 1000 | compose profiles and file owner |
+| `APKAUDIO_MOUNT_LOCK_FILE`, `APKAUDIO_WEDGED_RECORD` | under the storage folder | state files |
+| `APK_NODE_HARDWARE` | `auto` | `on`, `off` or probe (`K8/_hardware.sh:43`) |
+| `APK_STATUS_PORT`, `APK_DISCOVERY_HTTP_PORT` | 8100, 8120 | ports that `endpoints.sh` lists (`:127`, `:171`) |
+| `NETBOX_API_TOKEN` | unset | the NetBox header for `api.sh` and `apps.sh` (`K8/_compose.sh:28`) |
+| `APK_TOPICS_SETTLE` | 4 | seconds `topics.sh` listens (`K8/topics.sh:59`) |
+| `APK_DOCKER_UPSTREAM`, `DOCKER_HOST` | `/var/run/docker.sock` | the daemon socket (`SRC/manager/docker_bus.py:71`, `K8/cpu-usage.sh:30`) |
+| `SERVER_NAME` | host name | `servername` in events (`SRC/manager/bus.py:42`) |
+| `APK_MANAGER_BIND` | `127.0.0.1` | main API bind (`Docker/docker-compose.manager.yml`) |
+| `APK_DOCKER_BUS_MQTT_*`, `APK_LAUNCHER_MQTT_*`, `APK_MACHINE_MQTT_*`, `APK_MQTT_OPERATOR_*` | blank | broker identities that the compose file passes through |
+
+Names that one script sets only for its own embedded Python (for example `MODE`, `LISTING`, `APK_URL`) are not settings.
+
+## Bus listener `K8/topics.sh`
+
+It subscribes to `#` for `APK_TOPICS_SETTLE` seconds (`K8/topics.sh:158`). It names the publisher from the `source` field of `APK.audio/System/Protocols/*/config`, the `agent` field of `APK.audio/System/Agents/BareMetal_MQTT_Exchange`, and the `sender` field of `…/ContainerManager/status` (`K8/topics.sh:66-80`).
 
 ## Compose labels DockTor reads
 
