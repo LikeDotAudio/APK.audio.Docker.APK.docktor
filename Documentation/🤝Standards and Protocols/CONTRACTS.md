@@ -132,6 +132,15 @@ Every route also answers under `/api/v<API_VERSION>/`.
 
 The bus watchdog sends `BUS_WATCHDOG_DOWN` and `BUS_WATCHDOG_OK` events on the ContainerManager topic (`SRC/manager/bus_watchdog.py`).
 
+## Addresses that `api.sh` lists for other services
+
+DockTor does not serve or publish these. `K8/api.sh` reports them as the surface of a container.
+
+| Address | Listed for | Kept at |
+|---|---|---|
+| `PUB APK.audio/Discovery/{proto}/#` (broker `127.0.0.1:1883`) | each `Plugin-<proto>` container | `K8/api.sh:310` |
+| `GET http://localhost:8080/api/instrument/gui?protocol=&resource=&model=&family=` | each instrument container with a protocol and resource label | `K8/api.sh:349` |
+
 ## Command line
 
 `bin/K8.runner.py <action>` (`SRC/manager/cli.py:33`, `:48`). The actions are `launch` (default), `serve`, `status`, `up`, `down`, `rebuild`, `test`, `gates`, `verify`, `endpoints`, `apps`, `disk`, `prune`, `volumes`, `storage`, `clean-cache`, `clear-dead`, `logs`, `restart`, `rebuild-one`, `exec`, `inspect`, `config-path`, `purpose`, `clear-logs`, `log-rates`, `ports`, `fetch-and-run`, `panic`, `nuke`, `phoenix`, `open`, `watch`, `resources`.
@@ -155,6 +164,8 @@ The bus watchdog sends `BUS_WATCHDOG_DOWN` and `BUS_WATCHDOG_OK` events on the C
 | `APKAUDIO_ORDERED_BY` | a terminal | who gave the order; recorded in events (`K8/kill-pid.sh:103`, `K8/launch.sh:86`) |
 | `APKAUDIO_NO_KABOOM` | 0 | leave a held port alone (`K8/up-stack.sh:82`) |
 | `APKAUDIO_NO_OPEN`, `APKAUDIO_NO_GATES`, `APKAUDIO_SKIP_STACKS` | 0, 0, empty | no browser, no gates, stacks to skip |
+| `APKAUDIO_SITE_OPENED` | unset | `1` = the dashboard tab is already open; the scripts and the CLI set it for each other (`K8/_manager.sh:142-144`, `SRC/manager/cli.py:237-242`) |
+| `WAYLAND_DISPLAY` | from the desktop | with `DISPLAY`, tells the CLI that a browser can open (`SRC/manager/cli.py:212`) |
 | `APKAUDIO_REPOS_DIR` | the parent of the checkout | `fetch-and-run.sh:12` |
 | `APKAUDIO_PLUGIN_ROLES`, `APKAUDIO_UID`, `APKAUDIO_GID` | declared roles, 1000, 1000 | compose profiles and file owner |
 | `APKAUDIO_MOUNT_LOCK_FILE`, `APKAUDIO_WEDGED_RECORD` | under the storage folder | state files |
@@ -185,3 +196,51 @@ It subscribes to `#` for `APK_TOPICS_SETTLE` seconds (`K8/topics.sh:158`). It na
 ## Validation
 
 The contracts validator runs from the repository root: `npm --prefix contracts run validate`.
+
+## Names in the source that are not contracts
+
+The source holds these names. Each one is not a contract, for the reason given.
+
+| Name | File and line | Why |
+|---|---|---|
+| `APK_HEALTH_URL` | `K8/_manager.sh:114` | script-internal variable: `_manager.sh` sets it for its own embedded Python |
+| `APK_HEALTH_WAIT` | `K8/_manager.sh:115` | script-internal variable: `_manager.sh` sets it for its own embedded Python |
+| `WANT` | `K8/api.sh:57` | script-internal variable: the script sets it from its first argument for its embedded Python |
+| `APK_RUNNING` | `K8/api.sh:58` | script-internal variable: `api.sh` and `topics.sh` fill it from `docker ps` for their embedded Python |
+| `APK_ENDPOINTS` | `K8/api.sh:62` | script-internal variable: `api.sh` fills it from `endpoints.sh` for its embedded Python |
+| `APK_NETBOX_HEADER` | `K8/api.sh:238` | script-internal variable: `api.sh` builds it from `netbox_auth_header`; the setting is `NETBOX_API_TOKEN` |
+| `APK_NMOS_QUERY` | `K8/apps.sh:250` | script-internal variable: `apps.sh` sets it for its embedded Python |
+| `APK_NMOS_REGISTRATION` | `K8/apps.sh:251` | script-internal variable: `apps.sh` sets it for its embedded Python |
+| `APK_NMOS_SETTINGS` | `K8/apps.sh:252` | script-internal variable: `apps.sh` sets it for its embedded Python |
+| `APK_PLANE_MODE` | `K8/apps_render.py:16` | script-internal variable: `apps.sh` passes it to `apps_render.py` |
+| `APK_PLANE_DIR` | `K8/apps_render.py:20` | script-internal variable: `apps.sh` passes it to `apps_render.py` |
+| `ONLY_STACK_FILE` | `K8/free-ports.sh:298` | script-internal variable: `free-ports.sh` sets it for its embedded Python |
+| `COMPOSE_FILE` | `K8/free-ports.sh:407` | script-internal variable: `_paths.sh` computes it (outside values are overwritten); `free-ports.sh` passes it to its embedded Python |
+| `BAREMETAL_COMPOSE_FILE` | `K8/free-ports.sh:408` | script-internal variable: `_paths.sh` computes it (outside values are overwritten); `free-ports.sh` passes it to its embedded Python |
+| `MQTT_COMPOSE_FILE` | `K8/free-ports.sh:409` | script-internal variable: `_paths.sh` computes it (outside values are overwritten); `free-ports.sh` passes it to its embedded Python |
+| `PORTAL_COMPOSE_FILE` | `K8/free-ports.sh:410` | script-internal variable: `_paths.sh` computes it (outside values are overwritten); `free-ports.sh` passes it to its embedded Python |
+| `NMOS_COMPOSE_FILE` | `K8/free-ports.sh:411` | script-internal variable: `_paths.sh` computes it (outside values are overwritten); `free-ports.sh` passes it to its embedded Python |
+| `AES70_COMPOSE_FILE` | `K8/free-ports.sh:412` | script-internal variable: `_paths.sh` computes it (outside values are overwritten); `free-ports.sh` passes it to its embedded Python |
+| `NETBOX_COMPOSE_FILE` | `K8/free-ports.sh:413` | script-internal variable: `_paths.sh` computes it (outside values are overwritten); `free-ports.sh` passes it to its embedded Python |
+| `EMBER_COMPOSE_FILE` | `K8/free-ports.sh:414` | script-internal variable: `_paths.sh` computes it (outside values are overwritten); `free-ports.sh` passes it to its embedded Python |
+| `LOGGER_COMPOSE_FILE` | `K8/free-ports.sh:415` | script-internal variable: `_paths.sh` computes it (outside values are overwritten); `free-ports.sh` passes it to its embedded Python |
+| `SQLCLUSTER_COMPOSE_FILE` | `K8/free-ports.sh:416` | script-internal variable: `_paths.sh` computes it (outside values are overwritten); `free-ports.sh` passes it to its embedded Python |
+| `APK_ACTION` | `K8/launch.sh:93` | script-internal variable: `launch.sh` sets it for its embedded Python |
+| `APK_ORIGIN` | `K8/launch.sh:94` | script-internal variable: `launch.sh` sets it from `APKAUDIO_ORDERED_BY`; that is the setting |
+| `APK_WAIT` | `K8/launch.sh:98` | script-internal variable: `launch.sh` sets it for its embedded Python |
+| `SPARE_MANAGER` | `K8/nuke.sh:134` | script-internal variable: `nuke.sh` sets it for its embedded Python |
+| `PS_ALL` | `K8/nuke.sh:137` | script-internal variable: `nuke.sh` and `panic.sh` fill it from `docker ps` for their embedded Python |
+| `STACKS_JSON` | `K8/nuke.sh:144` | script-internal variable: `nuke.sh` and `panic.sh` fill it from `stacks.sh --json` |
+| `PANIC_MODE` | `K8/panic.sh:107` | script-internal variable: `panic.sh` sets it for its embedded Python |
+| `MODES` | `K8/ps.sh:36` | script-internal variable: `ps.sh` sets it for its embedded Python |
+| `DOCKERS_DIR` | `K8/purpose.sh:59` | script-internal variable: `_paths.sh` always computes it from the script folder; `purpose.sh` passes it to its embedded Python |
+| `APK_PURPOSE_INSPECT` | `K8/purpose.sh:560` | script-internal variable: `purpose.sh` fills it from `docker inspect` |
+| `APK_PURPOSE_RUNNING` | `K8/purpose.sh:574` | script-internal variable: `purpose.sh` fills it from `docker ps` |
+| `DOCKERS` | `K8/stacks.sh:60` | script-internal variable: `stacks.sh` and `staleness.sh` set it from `DOCKERS_DIR` for their embedded Python |
+| `PRESENT` | `K8/stacks.sh:61` | script-internal variable: `stacks.sh` sets it for its embedded Python |
+| `RUNNING` | `K8/stacks.sh:62` | script-internal variable: `stacks.sh` sets it for its embedded Python |
+| `DRIVEN` | `K8/stacks.sh:63` | script-internal variable: `stacks.sh` sets it for its embedded Python |
+| `K8DIR` | `K8/stacks.sh:177` | script-internal variable: `stacks.sh` and `staleness.sh` set it to the script folder for their embedded Python |
+| `IMAGES` | `K8/staleness.sh:78` | script-internal variable: `staleness.sh` sets it for its embedded Python |
+| `APK_BROKER_URI` | `K8/topics.sh:54` | script-internal variable: `topics.sh` fills it from `endpoints.sh` and overwrites any outside value |
+| `/api/frames` | `K8/purpose.sh:389` | prose only: part of the description text of the `Node-FramesRelay` container |
