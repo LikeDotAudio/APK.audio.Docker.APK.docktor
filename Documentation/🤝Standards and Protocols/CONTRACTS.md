@@ -244,3 +244,11 @@ The source holds these names. Each one is not a contract, for the reason given.
 | `IMAGES` | `K8/staleness.sh:78` | script-internal variable: `staleness.sh` sets it for its embedded Python |
 | `APK_BROKER_URI` | `K8/topics.sh:54` | script-internal variable: `topics.sh` fills it from `endpoints.sh` and overwrites any outside value |
 | `/api/frames` | `K8/purpose.sh:389` | prose only: part of the description text of the `Node-FramesRelay` container |
+
+## Audit coverage
+
+Line-by-line audit, 2026-12-24.
+
+Files read: no source file was read in full in this audit. Checked only: the route table of `SRC/manager/api/__init__.py:115-163` against this page, the lines that this page cites with `file:line`, and the list of environment names read by the Python files.
+
+First-party files not read: all of `SRC/manager/` (Python, JavaScript, CSS, HTML, schemas, tests), all of `K8/`, `Docker/`, `bin/` and the root scripts, and `README.md`. Entries of this page were not re-checked line by line.
