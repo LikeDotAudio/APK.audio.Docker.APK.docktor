@@ -1,7 +1,7 @@
 # Architecture — MANAGER.Docktor
 
 How to use DockTor and how it works inside. Bus topics and the HTTP surface in full:
-[CONTRACTS.md](../CONTRACTS.md).
+[CONTRACTS.md](../%F0%9F%A4%9DStandards%20and%20Protocols/CONTRACTS.md).
 
 ← [Wiki home](../README.md)
 
@@ -26,26 +26,28 @@ Page: `http://localhost:8765/`. `GET /api/routes` lists the API.
    - `paths.py` — the named rungs (`DOCKERS_DIRECTORY`, `DOCKER_SCRIPTS_DIRECTORY`, `REPOSITORY_ROOT`).
    - `bus.py` — `BROKER_HOST`/`BROKER_PORT`, `emit()`; owns publishing.
    - `runner.py` — `run_management_script()`; parses `@EVENT` lines out of script output.
-   - `readers.py` — every `read_*()` that turns a script's output into data (containers, stacks, volumes,
+   - `readers/` — every `read_*()` that turns a script's output into data (containers, stacks, volumes,
      cost ledger, page titles…).
    - `diagnose.py` — `diagnose_state()`: a container's state into a colour and a sentence.
    - `report.py` — the retained topic tree; `run_reported()` wraps a script run with bus reporting.
      It publishes to the bench broker only, unless the manager was started with
      `APK_ALLOW_PUBLIC_BROKERS=1` (default `0`, `Docker/docker-compose.manager.yml`) — the opt-in for the
      bench that feeds the apk.audio DataBus PUBLIC pane, which then gets the status first.
-   - `api.py` — `action_table()`, `ROUTES`, `run_action()`, `chat()`; `command_queue.py` serialises
+   - `bus_watchdog.py` — opens the portal bus as a browser does and reports outages; `ping.py` — asks whether a device
+     answers on the wire; `provenance.py` — GitHub links for the files that build a container.
+   - `api/` — `action_table()`, `ROUTES`, `run_action()`, `chat()`; `command_queue.py` serialises
      actions.
    - `serve.py` — `ManagerHandler` / `ManagerServer` (stdlib `ThreadingHTTPServer`), `LogStream` (SSE).
    - `cli.py` — terminal verbs, `USAGE`.
    - `docker_bus.py` — answers the discovery engine's Docker calls on `APK.audio/System/ContainerManager/docker/request`
      (the old APK-Docker-Gate allow-list; kept inspects in `<storage>/docker-kept/`), connecting as
-     `apkaudio-docktor` (`APK_DOCKTOR_MQTT_*`). Started by `serve()`. Topics in `Documentation/CONTRACTS.md`.
+     `apkaudio-docktor` (`APK_DOCKTOR_MQTT_*`). Started by `serve()`. Topics in the contracts page.
    - `bus.py` also owns the one paho constructor (`new_client(id, prefix)`, credentials by env prefix),
      `publish()` on the event session (chat uses it), `contract_topic()` and `DOCUMENT_VERSION`.
    - `brokers.py` — the one import site of the broker-candidate module, `apkaudio_contracts.broker_candidates`.
    - `schemas/*.schema.json` — the four retained ContainerManager documents; `test_report_documents.py` validates
      `report.py`'s output against them.
-3. **Client — `SRC/manager/web/`.** `index.html`, `manager.css`, `manager.js`; no framework, no build.
+3. **Client — `SRC/manager/web/`.** `index.html`, `manager.css` + `css/`, `js/` + `manager.js`; no framework, no build.
    Served from `WEB_ROOT` (`serve.py`).
 
 ## Data flow of one action
@@ -107,4 +109,5 @@ Healthcheck: `/api/health`.
 | `K8/config_helper.py` | config reader for the scripts |
 | `SRC/APK.audio.mount.sh`, `SRC/APK.audio.DeleteOldRebuildAndMount.sh` | named front doors into `K8/` |
 | `SRC/page-titles.json` | remembered page titles for endpoint cards |
-| `SRC/manager/test_readers_idle.py` | readers stay quiet at idle |
+| `SRC/manager/test_*.py` | 14 test files (111 tests); run by `SRC/check.sh` |
+| `K8/_common.sh` and `_compose.sh`, `_hardware.sh`, `_manager.sh`, `_mount.sh`, `_paths.sh`, `_plugins.sh`, `_stacks.sh` | the shared rules, sourced in order |

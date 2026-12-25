@@ -1,5 +1,7 @@
 # 🐳 MANAGER.Docktor — the container manager: scripts, API, browser client, bus
 
+**Documentation:** [Manual](Documentation/%F0%9F%A7%A9Manual%20and%20Artifacts/MANUAL.md) · [Contracts](Documentation/%F0%9F%A4%9DStandards%20and%20Protocols/CONTRACTS.md) · [Character](Documentation/%F0%9F%8F%9BPhilosophy/CHARACTER.md) · [Ideas](Documentation/%F0%9F%92%A1Notes%20and%20Ideas/DEVELOPMENT-IDEAS.md)
+
 DockTor runs the bench. Every docker verb is one shell script in `K8/`; a Python package (`SRC/manager/`)
 serves those scripts as an HTTP API with a browser client, runs them from a terminal, and announces everything
 that happens on the bus. It is the only container that holds the Docker socket.
@@ -21,13 +23,13 @@ that happens on the bus. It is the only container that holds the Docker socket.
 |---|---|
 | `bin/K8.runner.py` | The front door. Bare: **launch** — start DockTor if nothing serves, open the page, hand `up` to it over the API, exit. Also `serve`, `status`, `up`, `down`, `endpoints`, … (the `CLI_ACTIONS` tables in `SRC/manager/cli.py`) |
 | `bin/docktor` | Same package, defaults to `serve` |
-| `SRC/manager/` | The package (`paths` → `bus` → `palette` → `runner` → `brief` → `readers` → `diagnose` → `report` → `api` → `serve` → `cli`; module map in `__init__.py`). `web/` is the client: `index.html`, `manager.css`, `manager.js`, no framework, no build |
+| `SRC/manager/` | The package (`paths` → `bus` → `palette` → `runner` → `brief` → `readers` → `diagnose` → `report` → `api` → `serve` → `cli`; module map in `__init__.py`). `web/` is the client: `index.html`, `manager.css` + `css/`, `js/`, no framework, no build |
 | `K8/*.sh` | One verb per file (`up`, `down`, `up-stack`, `rebuild-all`, `rebuild-stack`, `endpoints`, `verify`, `test-gates`, `free-ports`, `panic`, `nuke`, `phoenix`, `volumes`, …). `_common.sh` holds the shared rules: compose arrays, stack order, `is_protected_container`, `ensure_broker`, `MANAGER_URL` |
 | `K8/config_helper.py` | Config reader for the scripts |
 | `SRC/docker scripts` | Symlink → `../K8` (the in-image name) |
 | `SRC/APK.audio.mount.sh`, `SRC/APK.audio.DeleteOldRebuildAndMount.sh` | Named front doors that dispatch to `K8/` (`up`/`watch`/`status`/`rebuild`/`down`, and `rebuild-all.sh`) |
 | `Docker/Dockerfile.manager`, `Docker/docker-compose.manager.yml` | The DockTor image and container |
-| `Documentation/CONTRACTS.md` | DockTor's bus topics and HTTP surface |
+| `Documentation/🤝Standards and Protocols/CONTRACTS.md` | DockTor's bus topics, ports, HTTP surface and environment |
 | `Documentation/🏛Philosophy/` | Copies of the ecosystem's Dockers and Tests doctrine (canonical copies: `Documentation/🏛Philosophy/` in APK.audio) |
 | `Documentation/🔍Audits/` | Dated audit records (history, not current state) |
 
@@ -57,7 +59,7 @@ PODS/POD.manager/MANAGER.Docktor/K8/up-stack.sh 'PROTOCOL.DEV.EMBER'      # one 
 
 `manager.sh up` is what sets `APKAUDIO_REPO`; the compose file refuses to start without it.
 
-## HTTP API (`SRC/manager/api.py` `ROUTES`)
+## HTTP API (`SRC/manager/api/__init__.py` `ROUTES`)
 
 `GET /api/{health,routes,palette,actions,containers,resources,stacks,staleness,endpoints,volumes,cost,log,stream,queue}`,
 `GET /api/{container,surface,ping,config-script}/<name>`, `POST /api/{queue/cancel,chat,cost,log/clear}`,
@@ -75,7 +77,7 @@ One action runs at a time; the rest queue (`/api/queue`).
 
 ## Testing
 
-`SRC/check.sh` (measured 2026-10-30: 0 failed) — py_compile, the 36 unit tests (`test_docker_bus`,
+`SRC/check.sh` (measured 2026-10-30: 0 failed) — py_compile, 111 unit tests (2026-12-24; `test_docker_bus`,
 `test_readers_idle`, `test_report_documents` against `SRC/manager/schemas/`, `test_bus_identity`,
 `test_api_routing`) with the checkout's `contracts/python` on `PYTHONPATH`, `bash -n` on every `K8/*.sh`, and
 `docker compose config -q`. `SRC/check.sh --gates` adds `K8/test-gates.sh`. It starts nothing.
